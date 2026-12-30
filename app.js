@@ -18,13 +18,47 @@ const books=[
   {id:'vishnu-purana',title:'विष्णु पुराण',snippet:'धर्म, सृष्टि और विष्णु भक्ति',chapters:['सृष्टि और प्रकृति','पृथ्वी और लोकों का वर्णन','राजवंश और मन्वंतर','धर्म और आश्रम व्यवस्था','श्रीकृष्ण चरित','प्रलय और मुक्ति'].map((title,index)=>({title,summary:`भाग ${index+1} में ${title} से जुड़े धर्म, ज्ञान और भक्ति के प्रसंग।`}))},
   {id:'hanuman-charit',title:'श्री हनुमान चरित',snippet:'सेवा, साहस और रामनाम की शक्ति',chapters:['जन्म और बाललीला','सूर्यदेव से शिक्षा','श्रीराम से प्रथम मिलन','सीता माता की खोज','लंका में भक्ति और पराक्रम','संजीवनी और सेवा','राम विजय में योगदान','अखंड रामभक्ति'].map((title,index)=>({title,summary:`अध्याय ${index+1} में ${title} के माध्यम से निष्ठा, विनम्रता और सेवा का संदेश।`}))}
 ];
-const beads=$('#beads');
-const beadRadius=Math.min(window.innerWidth*.31,120);
-for(let i=0;i<108;i++){
-  const b=document.createElement('i');
-  b.className='bead';
-  b.style.transform=`translate(-50%,-50%) rotate(${i*360/108}deg) translateY(-${beadRadius}px)`;
-  beads.append(b);
+const MALA_TOTAL=108;
+const SVG_NS='http://www.w3.org/2000/svg';
+const beadEls=[];
+const svgNode=(tag,attrs={})=>{
+  const node=document.createElementNS(SVG_NS,tag);
+  Object.entries(attrs).forEach(([key,value])=>node.setAttribute(key,value));
+  return node;
+};
+function buildMala(){
+  const svg=$('#malaSvg');
+  if(!svg) return;
+  const center=200;
+  svg.appendChild(svgNode('circle',{cx:center,cy:center,r:174.5,class:'mala-ring-line'}));
+  const spokeLayer=svgNode('g',{class:'mala-spokes'});
+  for(let i=0;i<60;i++){
+    const spoke=svgNode('g',{transform:`rotate(${(i*360)/60} ${center} ${center})`});
+    [107,146].forEach((radius)=>{
+      const label=svgNode('text',{x:center,y:center-radius,class:'mala-spoke-text',transform:`rotate(-90 ${center} ${center-radius})`});
+      label.textContent='राधा राधा';
+      spoke.appendChild(label);
+    });
+    spokeLayer.appendChild(spoke);
+  }
+  svg.appendChild(spokeLayer);
+  const beadLayer=svgNode('g',{class:'mala-beads'});
+  for(let i=0;i<MALA_TOTAL;i++){
+    const angle=(i/MALA_TOTAL)*Math.PI*2;
+    const bead=svgNode('circle',{cx:(center+188*Math.sin(angle)).toFixed(2),cy:(center-188*Math.cos(angle)).toFixed(2),r:3.2,class:'mala-bead'});
+    beadEls.push(bead);
+    beadLayer.appendChild(bead);
+  }
+  svg.appendChild(beadLayer);
+}
+function pulseMalaComplete(){
+  const button=$('#radheTap');
+  if(!button) return;
+  button.classList.remove('complete');
+  void button.offsetWidth;
+  button.classList.add('complete');
+  clearTimeout(pulseMalaComplete.timer);
+  pulseMalaComplete.timer=setTimeout(()=>button.classList.remove('complete'),950);
 }
 function ensureMalaView(){
   const view=document.createElement('section');
@@ -84,11 +118,12 @@ function render(){
   $('#malaRemaining').textContent=`${108-currentJaps} जाप बाकी`;
   const history=Object.entries(S.entries).sort(([a],[b])=>b.localeCompare(a));
   $('#malaHistory').innerHTML=history.length?history.map(([date,count])=>{const completed=Math.floor(count/108);const current=count%108;const formatted=new Intl.DateTimeFormat('hi-IN',{day:'numeric',month:'short',year:'numeric'}).format(new Date(`${date}T00:00:00`));return `<article class="mala-day"><div><strong>${formatted}</strong><small>${date===day()?'आज की साधना':'दैनिक jap विवरण'}</small></div><div class="mala-day-count"><b>${count.toLocaleString('hi-IN')}</b><small>जाप</small></div><div class="mala-day-meta"><span>${completed} माला पूरी</span><span>${current}/108 वर्तमान</span></div><i><em style="width:${current?current/108*100:completed?100:0}%"></em></i></article>`}).join(''):'<div class="mala-empty">अभी कोई दैनिक रिकॉर्ड नहीं है। जाप शुरू करें और आपका विवरण यहाँ दिखाई देगा।</div>';
-  $('#ringCount').textContent=`${n%108}/108`;
+  $('#ringCount').textContent=`${currentJaps}/108`;
   $('#progressText').textContent=`${p.toFixed(2)}%`;
   $('#progressBar').style.width=`${p}%`;
   $('#targetText').textContent='लक्ष्य '+S.target;
-  document.querySelectorAll('.bead').forEach((b,i)=>b.classList.toggle('lit',i<n%108));
+  beadEls.forEach((bead,i)=>{bead.classList.toggle('done',i<currentJaps);bead.classList.toggle('current',i===currentJaps);});
+  $('#radheTap').setAttribute('aria-label',`राधा जाप, एक नाम जोड़ें। इस माला में ${currentJaps}/108, आज ${completedMalas} माला पूर्ण`);
 }
 function setView(name){
   const map={jap:'japView',mala:'malaView',granth:'granthView',prasang:'prasangView'};
@@ -109,8 +144,15 @@ function setView(name){
 $('#radheTap').onclick=()=>{
   S.entries[day()]=(S.entries[day()]||0)+1;
   save();
+  const todayCount=S.entries[day()];
+  const completed=todayCount%MALA_TOTAL===0;
   render();
   const tapBtn=$('#radheTap');
+  tapBtn.classList.remove('tapped');
+  void tapBtn.offsetWidth;
+  tapBtn.classList.add('tapped');
+  clearTimeout(tapBtn.tapTimer);
+  tapBtn.tapTimer=setTimeout(()=>tapBtn.classList.remove('tapped'),520);
   const float=tapBtn.querySelector('.radha-word');
   if(float){
     const existing=tapBtn.querySelectorAll('.float-word');
@@ -125,8 +167,14 @@ $('#radheTap').onclick=()=>{
     float.style.transform='translateY(-12px) scale(1.05)';
     setTimeout(()=>float.style.transform='',180);
   }
-  if('vibrate' in navigator) navigator.vibrate(20);
-  toast('जप दर्ज हुआ');
+  if(completed){
+    pulseMalaComplete();
+    if('vibrate' in navigator) navigator.vibrate([40,30,80]);
+    toast(`🌸 108 नाम जाप पूर्ण — ${Math.floor(todayCount/MALA_TOTAL)} माला!`);
+  } else {
+    if('vibrate' in navigator) navigator.vibrate(20);
+    toast('राधा जाप +1');
+  }
 };
 function set(){
   $('#targetInput').value=S.target;
@@ -173,6 +221,7 @@ $('#importInput').onchange=async (e)=>{
 };
 ensureMalaView();
 renderBooks();
+buildMala();
 render();
 setView('jap');
 
