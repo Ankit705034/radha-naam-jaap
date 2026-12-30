@@ -52,3 +52,47 @@ nav{width:100%}
 @keyframes malaFlash{0%{opacity:0}30%{opacity:1}100%{opacity:0}}
 @media (max-width:380px){.mala-card{padding:13px 7px 12px;border-radius:16px}.mala-ornament{width:128px}.mala-title strong{font-size:34px}.mala-tip{font-size:10px}}
 @media (prefers-reduced-motion:reduce){.ring.mala,.mala-bead,.mala-ripple,.mala-flash{animation:none !important;transition:none !important}}
+body.jap-mode{height:100dvh;overflow:hidden}
+body.jap-mode .app-shell{display:flex;flex-direction:column;height:100dvh;min-height:0;overflow:hidden;padding:calc(10px + env(safe-area-inset-top)) 8px calc(82px + env(safe-area-inset-bottom))}
+body.jap-mode header{display:none}
+body.jap-mode #japView{flex:1;min-height:0;display:flex;flex-direction:column;gap:7px;overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
+body.jap-mode #japView::-webkit-scrollbar{display:none}
+body.jap-mode .stats{flex:0 0 auto;display:grid !important;grid-template-columns:repeat(3,minmax(0,1fr)) !important;gap:6px !important}
+body.jap-mode .stats article{display:flex !important;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:0 !important;padding:6px 3px !important;border-radius:12px;font-size:15px !important;line-height:1 !important}
+body.jap-mode .stats article:last-child{grid-column:auto !important}
+body.jap-mode .stats article>span{font-size:9.5px !important;line-height:1.2 !important;white-space:nowrap}
+body.jap-mode .stats strong{font-size:21px !important;line-height:1.08 !important}
+body.jap-mode .stats small{display:none !important}
+body.jap-mode .mala-art img{width:40% !important;opacity:.34 !important}
+body.jap-mode .mala-card{flex:1 1 auto;min-height:0;width:100%;max-width:none;margin:0;padding:6px 6px 8px;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0}
+body.jap-mode .mala-title{flex:0 0 auto;display:flex;flex-direction:column;align-items:center}
+body.jap-mode .mala-ornament{width:92px;margin:0}
+body.jap-mode .mala-blessing{font-size:11px;line-height:1.25}
+body.jap-mode .mala-title strong{font-size:clamp(28px,8.5vw,36px);line-height:1.1;margin:0 0 1px}
+body.jap-mode .mala-title em{font-size:10.5px;line-height:1.3}
+body.jap-mode .ring.mala{flex:0 0 auto;--safe-b:env(safe-area-inset-bottom,0px);--mala-size:min(calc(100vw - 28px),clamp(190px,calc(100dvh - 330px - var(--safe-b)),400px),400px);width:var(--mala-size) !important;height:var(--mala-size) !important;margin:3px auto 2px !important}
+body.jap-mode .mala-tip{margin-top:0;font-size:10px;line-height:1.3}
+body.jap-mode .progress{flex:0 0 auto;width:100%;max-width:362px;margin:0 auto;padding:0 2px;font-size:10px !important;line-height:1.25}
+body.jap-mode .progress i{height:5px;margin:4px 0 2px}
+body.jap-mode .progress small{font-size:9.5px}
+@media (max-height:700px){
+body.jap-mode .app-shell{padding-top:calc(7px + env(safe-area-inset-top));padding-bottom:calc(80px + env(safe-area-inset-bottom))}
+body.jap-mode #japView{gap:5px}
+body.jap-mode .stats article{padding:4px 3px !important;font-size:12px !important}
+body.jap-mode .stats article>span{font-size:9px !important}
+body.jap-mode .stats strong{font-size:18px !important}
+body.jap-mode .mala-card{padding:4px 6px 5px}
+body.jap-mode .mala-ornament{width:74px}
+body.jap-mode .mala-blessing{font-size:10px}
+body.jap-mode .mala-title strong{font-size:27px}
+body.jap-mode .mala-title em{font-size:9.5px}
+body.jap-mode .ring.mala{--mala-size:min(calc(100vw - 28px),clamp(180px,calc(100dvh - 272px - var(--safe-b)),400px),400px)}
+body.jap-mode .mala-tip{font-size:9px}
+body.jap-mode .progress i{margin:3px 0 2px}
+}
+@media (max-height:560px){
+body.jap-mode .mala-ornament{display:none}
+body.jap-mode .mala-title em{display:none}
+body.jap-mode .mala-title strong{font-size:24px}
+body.jap-mode .ring.mala{--mala-size:min(calc(100vw - 28px),clamp(170px,calc(100dvh - 232px - var(--safe-b)),400px),400px)}
+}

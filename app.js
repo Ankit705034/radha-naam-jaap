@@ -126,6 +126,7 @@ function render(){
   $('#radheTap').setAttribute('aria-label',`राधा जाप, एक नाम जोड़ें। इस माला में ${currentJaps}/108, आज ${completedMalas} माला पूर्ण`);
 }
 function setView(name){
+  document.body.classList.toggle('jap-mode',name==='jap');
   const map={jap:'japView',mala:'malaView',granth:'granthView',prasang:'prasangView'};
   const activeMap={jap:'japBtn',mala:'malaBtn',granth:'granthBtn',prasang:'prasangBtn'};
   const ids=['japView','malaView','granthView','prasangView','readerView'];
